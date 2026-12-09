@@ -23,5 +23,5 @@ jobs:
           swift_src = pathlib.Path("generate_posters.swift").read_text()
           for mod in ("import Foundation", "import Vision", "import CoreGraphics"):
               assert mod in swift_src, f"missing {mod}"
-          print(f"Validated {len(cfg[\"flowers\"])} flower entries and Swift CLI source.")
+          print("Validated", len(cfg["flowers"]), "flower entries and Swift CLI source.")
           '
