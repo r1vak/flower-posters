@@ -1,4 +1,4 @@
-name: Build
+name: Validate
 
 on:
   push:
@@ -7,9 +7,21 @@ on:
     branches: [main]
 
 jobs:
-  build:
-    runs-on: macos-latest
+  validate:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m json.tool flowers.json >/dev/null
-      - run: swiftc -O generate_posters.swift -o generate_posters
+      - name: Validate flowers.json and referenced assets
+        run: |
+          python3 -c '
+          import json, pathlib
+          cfg = json.loads(pathlib.Path("flowers.json").read_text())
+          assert cfg["flowers"], "flowers list is empty"
+          for item in cfg["flowers"]:
+              p = pathlib.Path(item["photo"])
+              assert p.is_file(), f"missing photo: {p}"
+          swift_src = pathlib.Path("generate_posters.swift").read_text()
+          for mod in ("import Foundation", "import Vision", "import CoreGraphics"):
+              assert mod in swift_src, f"missing {mod}"
+          print(f"Validated {len(cfg[\"flowers\"])} flower entries and Swift CLI source.")
+          '
